@@ -308,6 +308,124 @@ section {
 /* ============================================== */
 /* 4. Services Section */
 /* ============================================== */
+/* Products Section (Our Products) */
+/* ============================================== */
+
+.products-section {
+    padding: 5rem 0;
+    background-color: #ffffff;
+}
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.75rem;
+}
+
+.product-card {
+    background: #fff;
+    border: 1px solid #e8eef5;
+    border-radius: 14px;
+    padding: 1.75rem;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 28px rgba(0, 123, 255, 0.12);
+    border-color: var(--primary-color);
+}
+
+.product-card.featured-product {
+    border-top: 4px solid var(--primary-color);
+}
+
+.product-card.product-card-wide {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 60%);
+    border-color: #cfe2ff;
+}
+
+.product-icon {
+    font-size: 2.1rem;
+    color: var(--primary-color);
+    margin-bottom: 0.85rem;
+}
+
+.product-card h3 {
+    font-size: 1.35rem;
+    color: var(--secondary-color);
+    margin: 0 0 0.6rem 0;
+}
+
+.product-card p {
+    color: #555;
+    font-size: 0.98rem;
+    margin-bottom: 1rem;
+    flex-grow: 1;
+}
+
+.product-highlights {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem 0;
+    font-size: 0.92rem;
+    color: #444;
+}
+
+.product-highlights li {
+    padding: 0.25rem 0;
+    padding-left: 1.35rem;
+    position: relative;
+}
+
+.product-highlights li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--primary-color);
+    font-weight: 700;
+}
+
+.product-cta {
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    color: var(--primary-color);
+}
+
+.product-cta:hover {
+    color: #0056b3;
+}
+
+.product-cta.btn-primary-style {
+    background: var(--primary-color);
+    color: #fff !important;
+    padding: 0.65rem 1.2rem;
+    border-radius: 8px;
+    align-self: flex-start;
+}
+
+.product-cta.btn-primary-style:hover {
+    background: #0056b3;
+}
+
+@media (max-width: 768px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+    .product-card.product-card-wide {
+        grid-column: auto;
+    }
+}
+
+/* ============================================== */
 
 .services-section {
     padding-bottom: 3rem;

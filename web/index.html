@@ -35,7 +35,7 @@
             content="https://techservice.ng/assets/images/techservice_social_image.png">
 
         <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-        <link rel="stylesheet" href="assets/css/styles.css?v=4">
+        <link rel="stylesheet" href="assets/css/styles.css?v=5">
         <style>
             .faq-list{max-width:900px;margin:0 auto}
             .faq-item{padding:1rem 0;border-bottom:1px solid rgba(128,128,128,.25)}
@@ -68,8 +68,8 @@
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
-          {"@type": "Question", "name": "What software development services does TechService.ng offer in <var>location</var>?",
-           "acceptedAnswer": {"@type": "Answer", "text": "We build custom software, responsive websites and e-commerce stores, iOS and Android mobile apps, cloud and DevOps infrastructure on AWS, Azure and Google Cloud, UI/UX designs, data analytics dashboards, and provide IT consulting, technical support and online tech training."}},
+          {"@type": "Question", "name": "What products and services does TechService.ng offer in <var>location</var>?",
+           "acceptedAnswer": {"@type": "Answer", "text": "We offer ready-made products including TechService Business OS (Retail and POS Hub, Consultation and Practice, Accommodation and Lodging modules with offline-first operation), TechService Form for form submissions, and TechService School for live tech training. We also build custom software, websites and e-commerce stores, mobile apps, cloud and DevOps infrastructure, UI/UX designs, data analytics dashboards, and provide IT consulting, technical support and training."}},
           {"@type": "Question", "name": "Do you work with businesses across all 36 states?",
            "acceptedAnswer": {"@type": "Answer", "text": "Yes. Our team is based in Ilorin, Kwara State, and we work with businesses in all 36 states and the FCT."}},
           {"@type": "Question", "name": "How does a project with TechService.ng work?",
@@ -114,7 +114,7 @@
                             
 
 <li class="nav-item dropdown">
-  <a class="nav-link dropdown-toggle" href="#" id="productsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+  <a class="nav-link dropdown-toggle" href="#our-products" id="productsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
     Products
   </a>
   <ul class="dropdown-menu" aria-labelledby="productsDropdown">
@@ -141,6 +141,19 @@
       <a class="dropdown-item text-primary font-weight-bold" href="https://business.techservice.ng/">
         <strong>Full Business OS →</strong>
         <span class="d-block text-muted small">All-In-One Enterprise Platform</span>
+      </a>
+    </li>
+    <li><hr class="dropdown-divider"></li>
+    <li>
+      <a class="dropdown-item" href="https://forms.techservice.ng">
+        <strong>TechService Form</strong>
+        <span class="d-block text-muted small">Form backend & submission dashboard</span>
+      </a>
+    </li>
+    <li>
+      <a class="dropdown-item" href="https://school.techservice.ng">
+        <strong>TechService School</strong>
+        <span class="d-block text-muted small">Live tech training & coding programmes</span>
       </a>
     </li>
   </ul>
@@ -187,7 +200,7 @@
                         <li><a href="#core-services"
                                 data-close-menu>Services</a></li>
                  <li class="has-submenu">
-                    <a href="javascript:void(0)" data-close-menu>Products</a>
+                    <a href="#our-products" data-close-menu>Products</a>
                     <ul>
                         <li><a href="https://business.techservice.ng/app/pos">
                             <small>Retail & POS Hub</small><br>
@@ -200,6 +213,18 @@
                         <li><a href="https://business.techservice.ng/app/lodge">
                             <small>Accommodation & Lodging</small><br>
                             Rooms, Reservations & Front Desk
+                        </a></li>
+                        <li><a href="https://business.techservice.ng/">
+                            <small>Full Business OS</small><br>
+                            All-In-One Enterprise Platform
+                        </a></li>
+                        <li><a href="https://forms.techservice.ng">
+                            <small>TechService Form</small><br>
+                            Form backend & submission dashboard
+                        </a></li>
+                        <li><a href="https://school.techservice.ng">
+                            <small>TechService School</small><br>
+                            Live tech training & coding programmes
                         </a></li>
                     </ul>
                 </li>
@@ -228,21 +253,13 @@
                 <section id="hero-banner" class="hero-section">
                     <div class="hero-inner">
                         <div class="hero-content">
-                            <h1>Expert <span class="highlight">Software
-                                    Development</span> & <span
-                                    class="highlight">IT Solutions</span> in
-                                <span class="highlight"><var>location</var></span> </h1>
+                            <h1>Software Development, Business OS, POS &amp; Tech Training in <span class="highlight"><var>location</var></span></h1>
                             <h2>
-                                Driving Digital <span
-                                    class="highlight">Innovation</span>
-                                Across <var>location</var><if exp="$location != 'Nigeria'"> — Serving Local Businesses</if>.
+                                Custom software, offline-first Business OS, form tools and live tech training for Nigerian businesses.
                             </h2>
                             <if exp="$location == 'Nigeria'">
                             <p class="subtitle">
-                                We deliver robust, custom software development,
-                                world-class web solutions,
-                                and comprehensive IT services, enabling <var>location</var>
-                                businesses to thrive globally.
+                                From Retail &amp; POS Hub, Consultation &amp; Practice and Accommodation modules under TechService Business OS, to TechService Form, TechService School and full custom development — we help <var>location</var> businesses run, scale and train with reliable technology.
                             </p>
                             </if>
                             <if exp="$location != 'Nigeria'">
@@ -253,10 +270,14 @@
                             
 
                             <div class="hero-ctas">
-                                <a href="#core-services"
+                                <a href="#our-products"
                                     class="btn btn-primary">
-                                    Explore Our Services <i
+                                    Explore Our Products <i
                                         class="fas fa-arrow-right"></i>
+                                </a>
+                                <a href="#core-services"
+                                    class="btn btn-secondary">
+                                    View Services
                                 </a>
                                 <a href="#contact-form"
                                     class="btn btn-secondary desktop-only">
@@ -267,7 +288,7 @@
                             <div class="seo-feature-bar">
                                 <i class="fas fa-map-marked-alt"></i>
                                 Serving <var>location</var> and
-                                <b>all 36 states nationwide</b>.
+                                <b>all 36 states nationwide</b>. Offline-first Business OS · Forms · Tech School · Custom Software.
                             </div>
                         </div>
 
@@ -294,15 +315,89 @@
                     </div>
                 </section>
 
+                <!-- ========== OUR PRODUCTS (high visibility) ========== -->
+                <section id="our-products" class="products-section">
+                    <div class="section-inner">
+                        <div class="section-heading centered-heading">
+                            <span class="section-tag">Ready-to-Use Platforms</span>
+                            <h2>Our Products</h2>
+                            <p>
+                                Purpose-built tools for Nigerian businesses — offline-capable Business OS modules, a simple form backend, and live tech training. Explore each product below.
+                            </p>
+                        </div>
+
+                        <div id="products-grid" class="products-grid">
+
+                            <!-- Business OS Module Cards -->
+                            <div class="product-card featured-product">
+                                <div class="product-icon"><i class="fas fa-cash-register"></i></div>
+                                <h3>Retail &amp; POS Hub</h3>
+                                <p>Sales processing, inventory management and offline billing built for shops and retail businesses that need to keep selling when the network drops.</p>
+                                <ul class="product-highlights">
+                                    <li>Offline-first sales &amp; receipts</li>
+                                    <li>Inventory &amp; stock alerts</li>
+                                    <li>Staff access controls</li>
+                                </ul>
+                                <a href="https://business.techservice.ng/app/pos" class="product-cta" target="_blank" rel="noopener">Open Retail &amp; POS Hub <i class="fas fa-arrow-right"></i></a>
+                            </div>
+
+                            <div class="product-card featured-product">
+                                <div class="product-icon"><i class="fas fa-user-md"></i></div>
+                                <h3>Consultation &amp; Practice</h3>
+                                <p>Appointment scheduling, client records and billing for clinics, consultants and professional service businesses.</p>
+                                <ul class="product-highlights">
+                                    <li>Appointments &amp; calendar</li>
+                                    <li>Client records &amp; history</li>
+                                    <li>Billing &amp; payments</li>
+                                </ul>
+                                <a href="https://business.techservice.ng/app/consult" class="product-cta" target="_blank" rel="noopener">Open Consultation Module <i class="fas fa-arrow-right"></i></a>
+                            </div>
+
+                            <div class="product-card featured-product">
+                                <div class="product-icon"><i class="fas fa-hotel"></i></div>
+                                <h3>Accommodation &amp; Lodging</h3>
+                                <p>Room management, reservations and front-desk operations for hotels, guest houses and lodging businesses.</p>
+                                <ul class="product-highlights">
+                                    <li>Rooms &amp; availability</li>
+                                    <li>Reservations &amp; check-in</li>
+                                    <li>Front-desk workflow</li>
+                                </ul>
+                                <a href="https://business.techservice.ng/app/lodge" class="product-cta" target="_blank" rel="noopener">Open Lodging Module <i class="fas fa-arrow-right"></i></a>
+                            </div>
+
+                            <div class="product-card product-card-wide">
+                                <div class="product-icon"><i class="fas fa-cogs"></i></div>
+                                <h3>TechService Business OS</h3>
+                                <p>All-in-one enterprise platform that combines the Retail, Consultation and Lodging modules with offline-first operation, local-network connectivity, cloud synchronisation and staff access controls.</p>
+                                <a href="https://business.techservice.ng/" class="product-cta btn-primary-style" target="_blank" rel="noopener">Explore Full Business OS <i class="fas fa-arrow-right"></i></a>
+                            </div>
+
+                            <div class="product-card">
+                                <div class="product-icon"><i class="fas fa-wpforms"></i></div>
+                                <h3>TechService Form</h3>
+                                <p>Website form-submission service for developers and businesses. Collect contact requests, leads, registrations and feedback without building your own backend. Dashboard, spam protection, email notifications, HTML embed and JSON API. Free tier available.</p>
+                                <a href="https://forms.techservice.ng" class="product-cta" target="_blank" rel="noopener">Try TechService Form <i class="fas fa-arrow-right"></i></a>
+                            </div>
+
+                            <div class="product-card">
+                                <div class="product-icon"><i class="fas fa-graduation-cap"></i></div>
+                                <h3>TechService School</h3>
+                                <p>Live online tech training across Nigeria plus optional in-person classes in Ilorin. Programmes include frontend, backend, full-stack, Java, PHP, JavaScript, Python, mobile, cybersecurity, data analysis, AWS cloud, UI/UX, digital marketing and more. Free introductory class and installment payments available.</p>
+                                <a href="https://school.techservice.ng" class="product-cta" target="_blank" rel="noopener">Visit TechService School <i class="fas fa-arrow-right"></i></a>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
                 <section id="core-services" class="services-section">
                     <div class="section-inner">
                         <div class="section-heading centered-heading">
-                            <h2>Our Core Software & IT Solutions</h2>
+                            <span class="section-tag">Custom Work &amp; Support</span>
+                            <h2>Our Core Software &amp; IT Services</h2>
                             <p>
                               <if exp="$location == 'Nigeria' ">
-                                Empowering <var>location</var> businesses with innovative
-                                technology, from custom development to robust
-                                cloud integration.
+                                Beyond our ready-made products, we deliver custom software development, websites, mobile apps, cloud infrastructure, UI/UX, data analytics, IT consulting, technical support and training for businesses in <var>location</var> and across Nigeria.
                                </if> 
                                <if exp="$location != 'Nigeria' "> 
                                 <var>hero</var>
@@ -411,13 +506,10 @@
                             <div class="service-card" id="service-tech-training">
                                 <div class="service-icon"><i
                                         class="fas fa-chalkboard-teacher"></i></div>
-                                <h3>Online Tech Tutoring & Training <if exp="$location != 'Nigeria' ">in $location</if></h3>
-                                <p>Comprehensive training programs and
-                                    personalized tutoring in programming,
-                                    digital marketing, cloud, and emerging
-                                    technologies <if exp="$location != 'Nigeria' ">in $cities</if>.</p>
-                                <a href="#contact-form"
-                                    class="service-cta">Enquire About Training
+                                <h3>Online Tech Tutoring &amp; Training <if exp="$location != 'Nigeria' ">in $location</if></h3>
+                                <p>Live classes and personalized tutoring via <a href="https://school.techservice.ng">TechService School</a> — programming, full-stack, cloud, cybersecurity, data, UI/UX and digital marketing <if exp="$location != 'Nigeria' ">in $cities</if>.</p>
+                                <a href="https://school.techservice.ng"
+                                    class="service-cta" target="_blank" rel="noopener">Visit TechService School
                                     <i class="fas fa-chevron-right"></i></a>
                             </div>
 
@@ -542,8 +634,8 @@
                         </div>
                         <div class="faq-list">
                             <div class="faq-item">
-                                <h3>What software development services does TechService.ng offer in <var>location</var>?</h3>
-                                <p>We build custom software, responsive websites and e-commerce stores, iOS and Android mobile apps, and cloud and DevOps infrastructure on AWS, Azure and Google Cloud. We also provide UI/UX design, data analytics dashboards, IT consulting, technical support and online tech training.</p>
+                                <h3>What products and services does TechService.ng offer in <var>location</var>?</h3>
+                                <p>We offer ready-made products: <strong>TechService Business OS</strong> (Retail &amp; POS Hub, Consultation &amp; Practice, Accommodation &amp; Lodging modules with offline-first operation), <strong>TechService Form</strong> (form submission backend and dashboard), and <strong>TechService School</strong> (live online and Ilorin-based tech training). We also build custom software, websites and e-commerce stores, mobile apps, cloud &amp; DevOps setups, UI/UX designs, data analytics, and provide IT consulting, technical support and training.</p>
                             </div>
                             <div class="faq-item">
                                 <h3>Do you work with businesses across all 36 states?</h3>
@@ -722,19 +814,20 @@
                                         <select id="service" name="service"
                                             required>
                                             <option value disabled
-                                                selected>Select a Service
+                                                selected>Select a Product or Service
                                                 Area</option>
+                                            <option value="business-os">TechService Business OS / POS / Modules</option>
+                                            <option value="techservice-form">TechService Form</option>
+                                            <option value="techservice-school">TechService School / Training</option>
                                             <option value="software-dev">Custom
                                                 Software Development</option>
-                                            <option value="web-dev">Web &
+                                            <option value="web-dev">Web &amp;
                                                 E-commerce Development</option>
                                             <option value="mobile-app">Mobile
                                                 App Development</option>
                                             <option value="it-consulting">IT
-                                                Consulting & Strategy</option>
-                                            <option value="tutoring">Online Tech
-                                                Tutoring</option>
-                                            <option value="other">Other/General
+                                                Consulting &amp; Strategy</option>
+                                            <option value="other">Other / General
                                                 Enquiry</option>
                                         </select>
                                     </div>
@@ -860,12 +953,10 @@
                             <h4>Quick Links</h4>
                             <ul>
                                 <li><a href="#hero-banner">Home</a></li>
-                                <li><a href="#about-us">About Us</a></li>
+                                <li><a href="#our-products">Products</a></li>
                                 <li><a href="#core-services">Services</a></li>
-                                <li><a href="https://forms.techservice.ng">Tech Service Form</a></li>
-                                <li><a href="https://blog.techservice.ng">Tech Service Blog</a></li>
-                                <li><a href="https://school.techservice.ng">Tech Service School</a></li>
-                                <li><a href="https://business.techservice.ng">Tech Service Business OS</a></li>
+                                <li><a href="#about-us">About Us</a></li>
+                                <li><a href="https://blog.techservice.ng">Blog</a></li>
                                 <if exp="$location == 'Nigeria'"><li><a href="#client-testimonials">Testimonials</a></li></if>
                                 <li><a href="#faq">FAQ</a></li>
                                 <li><a href="#contact-form">Get a Quote</a></li>
@@ -873,13 +964,16 @@
                         </div>
 
                         <div class="footer-col footer-services">
-                            <h4>Our Solutions</h4>
+                            <h4>Products &amp; Solutions</h4>
                             <ul>
+                                <li><a href="https://business.techservice.ng/">TechService Business OS</a></li>
+                                <li><a href="https://business.techservice.ng/app/pos">Retail &amp; POS Hub</a></li>
+                                <li><a href="https://business.techservice.ng/app/consult">Consultation &amp; Practice</a></li>
+                                <li><a href="https://business.techservice.ng/app/lodge">Accommodation &amp; Lodging</a></li>
+                                <li><a href="https://forms.techservice.ng">TechService Form</a></li>
+                                <li><a href="https://school.techservice.ng">TechService School</a></li>
                                 <li><a href="#service-custom-software">Custom Software Development</a></li>
-                                <li><a href="#service-mobile-apps">Mobile App Development</a></li>
-                                <li><a href="#service-cloud-devops">Cloud & DevOps Integration</a></li>
-                                <li><a href="#service-ui-ux-design">UI/UX Design</a></li>
-                                <li><a href="#service-tech-training">Tech Tutoring & Training</a></li>
+                                <li><a href="#service-tech-training">Tech Training</a></li>
                             </ul>
                         </div>
 
