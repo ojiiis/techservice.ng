@@ -46,10 +46,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+});
+
+
+function paintBlog(api){
+        //https://blog.techservice.ng/api/search/ilorin/2
     // 4. Homepage blog posts from TechService blog API
     const blogGrid = document.getElementById('blog-posts-grid');
     if (blogGrid) {
-        const API = 'https://blog.techservice.ng/api/6';
+        
+        const API = api;//'https://blog.techservice.ng/api/6';
         fetch(API)
             .then((res) => {
                 if (!res.ok) throw new Error('Blog API error');
@@ -97,4 +103,4 @@ document.addEventListener('DOMContentLoaded', () => {
                 blogGrid.innerHTML = '<p class="blog-empty">Unable to load posts. <a href="https://blog.techservice.ng">Visit the blog</a>.</p>';
             });
     }
-});
+  }
