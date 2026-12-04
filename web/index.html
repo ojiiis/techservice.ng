@@ -11,10 +11,8 @@
     
         <title><var>pageTitle</var></title>
         <meta name="description" content="<var>metaDescription</var>">
-        <meta name="keywords"
-            content="Software Development <var>location</var>, Web Design <var>location</var>, Mobile App Development <var>location</var>, IT Solutions <var>location</var>, <var>metaFocus</var>, Custom Software <var>location</var>, TechService.ng, digital transformation <var>location</var>">
         <meta name="author" content="TechService.ng Team">
-        <meta name="robots" content="index, follow">
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
         <meta name="geo.region" content="NG">
         <meta name="geo.placename" content="<var>location</var>">
 
@@ -25,16 +23,38 @@
         <if exp="$location == 'Nigeria'"><meta property="og:url" content="https://techservice.ng/"></if>
         <if exp="$location != 'Nigeria'"><meta property="og:url" content="https://techservice.ng/<var>locationSlug</var>/"></if>
         <meta property="og:type" content="website">
+        <meta property="og:site_name" content="TechService.ng">
+        <meta property="og:image:alt" content="TechService.ng - software development and IT solutions in Nigeria">
         <meta property="og:locale" content="en_NG">
         <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:site" content="@techservicenig">
+        <meta name="twitter:image:alt" content="TechService.ng - software development and IT solutions in Nigeria">
         <meta name="twitter:title" content="<var>pageTitle</var>">
         <meta name="twitter:description" content="<var>metaDescription</var>">
         <meta name="twitter:image"
             content="https://techservice.ng/assets/images/techservice_social_image.png">
 
+        <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
         <link rel="stylesheet" href="assets/css/styles.css?v=4">
+        <style>
+            .faq-list{max-width:900px;margin:0 auto}
+            .faq-item{padding:1rem 0;border-bottom:1px solid rgba(128,128,128,.25)}
+            .faq-item h3{margin:0 0 .5rem;font-size:1.1rem}
+            .faq-item p{margin:0}
+            .share-page{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-top:1rem;font-size:.9rem}
+            .share-page .social-links{margin:0}
+        </style>
         <link rel="icon" href="assets/images/favicon.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
         <var>canonical</var>
+        <if exp="$location == 'Nigeria'">
+        <link rel="alternate" hreflang="en-ng" href="https://techservice.ng/">
+        <link rel="alternate" hreflang="x-default" href="https://techservice.ng/">
+        </if>
+        <if exp="$location != 'Nigeria'">
+        <link rel="alternate" hreflang="en-ng" href="https://techservice.ng/<var>locationSlug</var>/">
+        <link rel="alternate" hreflang="x-default" href="https://techservice.ng/<var>locationSlug</var>/">
+        </if>
         
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,7 +63,27 @@
             href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
             rel="stylesheet">
       <var>schema</var>
-      <script src="https://forms.techservice.ng/script"></script>
+      <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {"@type": "Question", "name": "What software development services does TechService.ng offer in <var>location</var>?",
+           "acceptedAnswer": {"@type": "Answer", "text": "We build custom software, responsive websites and e-commerce stores, iOS and Android mobile apps, cloud and DevOps infrastructure on AWS, Azure and Google Cloud, UI/UX designs, data analytics dashboards, and provide IT consulting, technical support and online tech training."}},
+          {"@type": "Question", "name": "Do you work with businesses across all 36 states?",
+           "acceptedAnswer": {"@type": "Answer", "text": "Yes. Our team is based in Ilorin, Kwara State, and we work with businesses in all 36 states and the FCT."}},
+          {"@type": "Question", "name": "How does a project with TechService.ng work?",
+           "acceptedAnswer": {"@type": "Answer", "text": "You share your goals through our enquiry form. We then scope the work, design the solution, build and test it, launch it, and continue to support it after go-live."}},
+          {"@type": "Question", "name": "How long does it take to build custom software or a mobile app?",
+           "acceptedAnswer": {"@type": "Answer", "text": "Timelines depend on the scope, features and integrations involved. Once we understand your requirements, we give you a clear timeline estimate before work begins."}},
+          {"@type": "Question", "name": "Do you provide support after launch?",
+           "acceptedAnswer": {"@type": "Answer", "text": "Yes. We offer 24/7 technical support, system monitoring and application maintenance to keep your systems running at peak performance."}},
+          {"@type": "Question", "name": "How can I get a free quote?",
+           "acceptedAnswer": {"@type": "Answer", "text": "Fill in the project enquiry form on this page or email info@techservice.ng with a short description of your project and we will respond with a quote."}}
+        ]
+      }
+      </script>
+      <script src="https://forms.techservice.ng/script" defer></script>
     </head>
 
     <body>
@@ -243,7 +283,7 @@
                                     loop
                                     muted
                                     playsinline
-                                    preload="auto"
+                                    preload="metadata"
                                     style="width:100%; height:auto; display:block; margin:0 auto;position:absolute;top:0;"
                                     aria-label="TechService animation video">
                                     Your browser does not support the video tag.
@@ -273,7 +313,7 @@
 
                         <div id="services-grid">
 
-                            <div class="service-card">
+                            <div class="service-card" id="service-custom-software">
                                 <div class="service-icon"><i
                                         class="fas fa-laptop-code"></i></div>
                                 <h3>Custom Software Development <if exp="$location != 'Nigeria' ">in $location</if></h3>
@@ -281,11 +321,11 @@
                                     solutions, and internal tools tailored
                                     precisely to your business processes <if exp="$location != 'Nigeria' ">in $cities</if>.</p>
                                 <a href="#contact-form"
-                                    class="service-cta">Start Your Project <i
+                                    class="service-cta">Start Your Software Project <i
                                         class="fas fa-chevron-right"></i></a>
                             </div>
 
-                            <div class="service-card">
+                            <div class="service-card" id="service-web-ecommerce">
                                 <div class="service-icon"><i
                                         class="fas fa-globe"></i></div>
                                 <h3>Responsive Web & E-commerce <if exp="$location != 'Nigeria' ">in $location</if></h3>
@@ -293,11 +333,11 @@
                                     SEO-optimized websites and secure online
                                     stores for maximum reach <if exp="$location != 'Nigeria' ">in $cities</if>.</p>
                                 <a href="#contact-form"
-                                    class="service-cta">Start Your Project <i
+                                    class="service-cta">Build Your Website or Store <i
                                         class="fas fa-chevron-right"></i></a>
                             </div>
 
-                            <div class="service-card">
+                            <div class="service-card" id="service-mobile-apps">
                                 <div class="service-icon"><i
                                         class="fas fa-mobile-alt"></i></div>
                                 <h3>Mobile App Development <if exp="$location != 'Nigeria' ">in $location</if></h3>
@@ -305,11 +345,11 @@
                                     development for seamless experiences on iOS
                                     and Android devices <if exp="$location != 'Nigeria' ">in $cities</if>.</p>
                                 <a href="#contact-form"
-                                    class="service-cta">Start Your Project <i
+                                    class="service-cta">Plan Your Mobile App <i
                                         class="fas fa-chevron-right"></i></a>
                             </div>
 
-                            <div class="service-card">
+                            <div class="service-card" id="service-cloud-devops">
                                 <div class="service-icon"><i
                                         class="fas fa-cloud"></i></div>
                                 <h3>Cloud & DevOps Integration <if exp="$location != 'Nigeria' ">in $location</if></h3>
@@ -317,10 +357,10 @@
                                     (AWS, Azure, Google Cloud) and implementing
                                     automated DevOps pipelines <if exp="$location != 'Nigeria' ">in $cities</if>.</p>
                                 <a href="#contact-form"
-                                    class="service-cta">Start Your Project <i  class="fas fa-chevron-right"></i></a>
+                                    class="service-cta">Talk to Our Cloud Team <i  class="fas fa-chevron-right"></i></a>
                             </div>
 
-                            <div class="service-card">
+                            <div class="service-card" id="service-ui-ux-design">
                                 <div class="service-icon"><i
                                         class="fas fa-pencil-ruler"></i></div>
                                 <h3>UI/UX Design & Prototyping <if exp="$location != 'Nigeria' ">in $location</if></h3>
@@ -328,11 +368,11 @@
                                     and compelling customer journeys that
                                     maximize engagement and conversion <if exp="$location != 'Nigeria' ">in $cities</if>.</p>
                                 <a href="#contact-form"
-                                    class="service-cta">Start Your Project <i
+                                    class="service-cta">Design Your Product <i
                                         class="fas fa-chevron-right"></i></a>
                             </div>
 
-                            <div class="service-card">
+                            <div class="service-card" id="service-data-analytics">
                                 <div class="service-icon"><i
                                         class="fas fa-chart-line"></i></div>
                                 <h3>Data Analytics & BI <if exp="$location != 'Nigeria' ">in $location</if></h3>
@@ -340,11 +380,11 @@
                                     business intelligence through customized
                                     dashboards and reporting tools <if exp="$location != 'Nigeria' ">in $cities</if>.</p>
                                 <a href="#contact-form"
-                                    class="service-cta">Start Your Project <i
+                                    class="service-cta">Get Data Insights <i
                                         class="fas fa-chevron-right"></i></a>
                             </div>
 
-                            <div class="service-card">
+                            <div class="service-card" id="service-it-consulting">
                                 <div class="service-icon"><i
                                         class="fas fa-users-cog"></i></div>
                                 <h3>IT Consulting & Strategy <if exp="$location != 'Nigeria' ">in $location</if></h3>
@@ -352,11 +392,11 @@
                                     technology roadmaps, and optimizing your
                                     tech stack for efficiency <if exp="$location != 'Nigeria' ">in $cities</if>.</p>
                                 <a href="#contact-form"
-                                    class="service-cta">Start Your Project <i
+                                    class="service-cta">Book IT Consulting <i
                                         class="fas fa-chevron-right"></i></a>
                             </div>
 
-                            <div class="service-card">
+                            <div class="service-card" id="service-tech-support">
                                 <div class="service-icon"><i
                                         class="fas fa-headset"></i></div>
                                 <h3>Technical Support & Maintenance <if exp="$location != 'Nigeria' ">in $location</if></h3>
@@ -364,11 +404,11 @@
                                     monitoring, and application maintenance to
                                     ensure peak performance <if exp="$location != 'Nigeria' ">in $cities</if>.</p>
                                 <a href="#contact-form"
-                                    class="service-cta">Start Your Project <i
+                                    class="service-cta">Get Technical Support <i
                                         class="fas fa-chevron-right"></i></a>
                             </div>
 
-                            <div class="service-card">
+                            <div class="service-card" id="service-tech-training">
                                 <div class="service-icon"><i
                                         class="fas fa-chalkboard-teacher"></i></div>
                                 <h3>Online Tech Tutoring & Training <if exp="$location != 'Nigeria' ">in $location</if></h3>
@@ -403,6 +443,8 @@
 
                                 <h2>Empowering <var>location</var> Digital Economy</h2>
 
+                                <h3>Who We Are</h3>
+
                                 <p>
                                     <b>TechService.ng</b> was founded with a
                                     clear mission: to bring world-class,
@@ -415,17 +457,18 @@
                                     states.
                                 </p>
 
+                                <h3>What We Build</h3>
+
                                 <p>
                                     Our core expertise lies in developing
-                                    scalable <b>enterprise applications,
-                                        responsive web platforms, and secure
-                                        mobile apps</b>.
+                                    scalable <b>enterprise applications</b>, <b>responsive web platforms</b>, and <b>secure mobile apps</b>.
                                     We leverage the latest global
                                     technologies—including Cloud (AWS, Azure)
                                     and DevOps—to ensure our clients remain
                                     competitive and efficient.
                                 </p>
 
+                                <h3>Why <var>location</var> Businesses Choose Us</h3>
                                 <div class="value-list">
                                     <ul>
                                         <li><i class="fas fa-check-circle"></i>
@@ -441,7 +484,7 @@
                                 </div>
 
                                 <a href="#contact-form" class="btn btn-primary">
-                                    Meet Our Team <i class="fas fa-users"></i>
+                                    Talk to Our Team <i class="fas fa-users"></i>
                                 </a>
                             </div>
 
@@ -491,6 +534,41 @@
                 </section>
                 </if>
 
+                <section id="faq" class="faq-section">
+                    <div class="section-inner">
+                        <div class="section-heading centered-heading">
+                            <p class="section-tag">Common Questions</p>
+                            <h2>Frequently Asked Questions About Software &amp; IT Services in <var>location</var></h2>
+                        </div>
+                        <div class="faq-list">
+                            <div class="faq-item">
+                                <h3>What software development services does TechService.ng offer in <var>location</var>?</h3>
+                                <p>We build custom software, responsive websites and e-commerce stores, iOS and Android mobile apps, and cloud and DevOps infrastructure on AWS, Azure and Google Cloud. We also provide UI/UX design, data analytics dashboards, IT consulting, technical support and online tech training.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>Do you work with businesses across all 36 states?</h3>
+                                <p>Yes. Our team is based in Ilorin, Kwara State, and we work with businesses in all 36 states and the FCT.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>How does a project with TechService.ng work?</h3>
+                                <p>You share your goals through our enquiry form. We then scope the work, design the solution, build and test it, launch it, and continue to support it after go-live.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>How long does it take to build custom software or a mobile app?</h3>
+                                <p>Timelines depend on the scope, features and integrations involved. Once we understand your requirements, we give you a clear timeline estimate before work begins.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>Do you provide support after launch?</h3>
+                                <p>Yes. We offer 24/7 technical support, system monitoring and application maintenance to keep your systems running at peak performance.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>How can I get a free quote?</h3>
+                                <p>Fill in the <a href="#contact-form">project enquiry form</a> or email <a href="mailto:info@techservice.ng">info@techservice.ng</a> with a short description of your project and we will get back to you with a quote.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
             <if exp="$location == 'Nigeria' ">
                 <section id="client-testimonials" class="testimonials-section">
                     <div class="section-inner">
@@ -513,7 +591,7 @@
                                 </div>
                                 <blockquote>
                                     "TechService.ng delivered our custom banking
-                                    software **six weeks ahead of schedule**.
+                                    software <strong>six weeks ahead of schedule</strong>.
                                     Their attention to security and scalability
                                     was impeccable. This partnership has
                                     redefined
@@ -543,8 +621,8 @@
                                     could handle high traffic during peak
                                     seasons.
                                     The solution built by TechService.ng is
-                                    **fast, reliable, and incredibly easy to
-                                    manage**.
+                                    <strong>fast, reliable, and incredibly easy to
+                                    manage</strong>.
                                     Our conversion rate improved by 15%."
                                 </blockquote>
                                 <div class="client-info">
@@ -611,7 +689,7 @@
                                     <div class="form-group">
                                         <label for="name">Your Full Name
                                             *</label>
-                                        <input type="text" id="name" name="name"
+                                        <input type="text" id="name" name="name" autocomplete="name"
                                             required placeholder="John Doe">
                                     </div>
 
@@ -619,14 +697,14 @@
                                         <label for="email">Email Address
                                             *</label>
                                         <input type="email" id="email"
-                                            name="email" required
+                                            name="email" autocomplete="email" required
                                             placeholder="you@company.com">
                                     </div>
 
                                     <div class="form-group">
                                         <label for="phone">Phone Number</label>
                                         <input type="tel" id="phone"
-                                            name="phone"
+                                            name="phone" autocomplete="tel"
                                             placeholder="+234 80...">
                                     </div>
 
@@ -634,7 +712,7 @@
                                         <label for="company">Company Name
                                             (Optional)</label>
                                         <input type="text" id="company"
-                                            name="company"
+                                            name="company" autocomplete="organization"
                                             placeholder="e.g., Apex Bank">
                                     </div>
 
@@ -701,7 +779,7 @@
                                 </div>
 
                                 <div class="map-placeholder">
-                                    <iframe
+                                    <iframe title="TechService.ng office location on Google Maps"
                                         style="width:100%;height:100%;border:0;position:absolute;top:0;"
                                         src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d986.5318136622087!2d4.5643924999999985!3d8.487005900000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x10364d8aead3eeb5%3A0xd7a05db4e08d1133!2sOWONIBOYS%20PLAZA!5e0!3m2!1sen!2sng!4v1763738966158!5m2!1sen!2sng"
                                         width="100%" height="100%"
@@ -753,20 +831,42 @@
                             </p>
                             <div class="social-links">
                                 <a
-                                    href="https://linkedin.com/company/techservice-ng"
+                                    href="https://linkedin.com/company/techservice-ng" rel="me noopener"
                                     aria-label="LinkedIn"><i
                                         class="fab fa-linkedin-in"></i></a>
-                                <a href="https://twitter.com/techservicenig"
+                                <a href="https://twitter.com/techservicenig" rel="me noopener"
                                     aria-label="Twitter"><i
                                         class="fab fa-twitter"></i></a>
                                 <a
-                                    href="https://facebook.com/techservicenigeria"
+                                    href="https://facebook.com/techservicenigeria" rel="me noopener"
                                     aria-label="Facebook"><i
                                         class="fab fa-facebook-f"></i></a>
-                                <a href="https://instagram.com/techservice.ng"
+                                <a href="https://instagram.com/techservice.ng" rel="me noopener"
                                     aria-label="Instagram"><i
                                         class="fab fa-instagram"></i></a>
                             </div>
+                            <if exp="$location == 'Nigeria'">
+                            <div class="share-page">
+                                <span>Share this page:</span>
+                                <div class="social-links">
+                                    <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Ftechservice.ng%2F" target="_blank" rel="noopener nofollow" aria-label="Share on LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                                    <a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Ftechservice.ng%2F&amp;text=TechService.ng%20-%20Software%20Development%20%26%20IT%20Solutions" target="_blank" rel="noopener nofollow" aria-label="Share on X (Twitter)"><i class="fab fa-x-twitter"></i></a>
+                                    <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ftechservice.ng%2F" target="_blank" rel="noopener nofollow" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i></a>
+                                    <a href="https://wa.me/?text=TechService.ng%20https%3A%2F%2Ftechservice.ng%2F" target="_blank" rel="noopener nofollow" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                                </div>
+                            </div>
+                            </if>
+                            <if exp="$location != 'Nigeria'">
+                            <div class="share-page">
+                                <span>Share this page:</span>
+                                <div class="social-links">
+                                    <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Ftechservice.ng%2F<var>locationSlug</var>%2F" target="_blank" rel="noopener nofollow" aria-label="Share on LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                                    <a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Ftechservice.ng%2F<var>locationSlug</var>%2F&amp;text=TechService.ng%20-%20Software%20Development%20%26%20IT%20Solutions" target="_blank" rel="noopener nofollow" aria-label="Share on X (Twitter)"><i class="fab fa-x-twitter"></i></a>
+                                    <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ftechservice.ng%2F<var>locationSlug</var>%2F" target="_blank" rel="noopener nofollow" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i></a>
+                                    <a href="https://wa.me/?text=TechService.ng%20https%3A%2F%2Ftechservice.ng%2F<var>locationSlug</var>%2F" target="_blank" rel="noopener nofollow" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                                </div>
+                            </div>
+                            </if>
                         </div>
                         <div class="footer-col footer-links">
                             <h4>Quick Links</h4>
@@ -778,7 +878,8 @@
                                 <li><a href="https://blog.techservice.ng">Tech Service Blog</a></li>
                                 <li><a href="https://school.techservice.ng">Tech Service School</a></li>
                                 <li><a href="https://business.techservice.ng">Tech Service Business OS</a></li>
-                                <li><a href="#client-testimonials">Testimonials</a></li>
+                                <if exp="$location == 'Nigeria'"><li><a href="#client-testimonials">Testimonials</a></li></if>
+                                <li><a href="#faq">FAQ</a></li>
                                 <li><a href="#contact-form">Get a Quote</a></li>
                             </ul>
                         </div>
@@ -786,11 +887,11 @@
                         <div class="footer-col footer-services">
                             <h4>Our Solutions</h4>
                             <ul>
-                                <li>Custom Software Development</li>
-                                <li>Mobile App Development</li>
-                                <li>Cloud & DevOps Integration</li>
-                                <li>UI/UX Design</li>
-                                <li>Tech Tutoring & Training</li>
+                                <li><a href="#service-custom-software">Custom Software Development</a></li>
+                                <li><a href="#service-mobile-apps">Mobile App Development</a></li>
+                                <li><a href="#service-cloud-devops">Cloud & DevOps Integration</a></li>
+                                <li><a href="#service-ui-ux-design">UI/UX Design</a></li>
+                                <li><a href="#service-tech-training">Tech Tutoring & Training</a></li>
                             </ul>
                         </div>
 
