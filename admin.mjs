@@ -26,7 +26,7 @@ function createPoolFor(database) {
     host: env('DB_HOST', 'localhost'),
     port: Number(env('DB_PORT', '3306')),
     user: env('DB_USER', ''),
-    password: env('DB_PASSWORD', ''),
+    password: env('DB_PASSWORD', '@FultSWGTFd][x&?'),
     database,
     waitForConnections: true,
     connectionLimit: 5,
@@ -96,7 +96,7 @@ function dateInt(d = new Date()) {
  * @param {string} [opts.centralDb] database name for central tables
  */
 export function registerCentralAdmin(app, opts = {}) {
-  const centralDb = opts.centralDb || env('CENTRAL_DB_NAME', env('DB_NAME', 'doksummz_central'));
+  const centralDb = opts.centralDb || env('CENTRAL_DB_NAME', env('DB_NAME', 'doksummz_techservice'));
   const schoolDb = env('SCHOOL_DB_NAME', 'doksummz_school');
   const formDb = env('FORM_DB_NAME', 'doksummz_form');
   const posDb = env('POS_DB_NAME', 'doksummz_pos');
