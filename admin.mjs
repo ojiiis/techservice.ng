@@ -549,7 +549,7 @@ export function registerCentralAdmin(app, opts = {}) {
       }
 
       // Form
-      let form = { users: null, forms: null, submissions: null, error: null };
+      let form = { users: null, forms: null, submissions: null, trafficToday: null, error: null };
       {
         const [u, ue] = await safeQuery(formPool, 'SELECT COUNT(*) AS c FROM users');
         const [f, fe] = await safeQuery(formPool, 'SELECT COUNT(*) AS c FROM forms');
@@ -561,7 +561,7 @@ export function registerCentralAdmin(app, opts = {}) {
       }
 
       // Business / POS
-      let business = { vendors: null, staff: null, outlets: null, error: null };
+      let business = { vendors: null, staff: null, outlets: null, trafficToday: null, error: null };
       {
         const [v, ve] = await safeQuery(posPool, 'SELECT COUNT(*) AS c FROM vendors');
         const [st, ste] = await safeQuery(posPool, 'SELECT COUNT(*) AS c FROM staffs');
@@ -573,11 +573,30 @@ export function registerCentralAdmin(app, opts = {}) {
       }
 
       // Blog
-      let blog = { posts: null, error: null };
+      let blog = { posts: null, trafficToday: null, error: null };
       {
         const [p, pe] = await safeQuery(blogPool, 'SELECT COUNT(*) AS c FROM posts');
         if (pe) blog.error = pe;
         blog.posts = p?.[0] ? Number(p[0].c) : null;
+        const [bt] = await safeQuery(
+          blogPool,
+          `SELECT COUNT(*) AS c FROM traffic WHERE date = CURDATE() AND ${FACEBOOK_IP_FILTER}`
+        );
+        if (bt?.[0]) blog.trafficToday = Number(bt[0].c) || 0;
+      }
+
+      // Form + business traffic (tables created when those products enable the logger)
+      {
+        const [ft] = await safeQuery(
+          formPool,
+          `SELECT COUNT(*) AS c FROM traffic WHERE date = CURDATE() AND ${FACEBOOK_IP_FILTER}`
+        );
+        if (ft?.[0]) form.trafficToday = Number(ft[0].c) || 0;
+        const [pt] = await safeQuery(
+          posPool,
+          `SELECT COUNT(*) AS c FROM traffic WHERE date = CURDATE() AND ${FACEBOOK_IP_FILTER}`
+        );
+        if (pt?.[0]) business.trafficToday = Number(pt[0].c) || 0;
       }
 
       // Vendor follow-ups due
