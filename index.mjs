@@ -1,7 +1,7 @@
 import express from "express";
 import { ojs } from "ojs-loader";
 import { seo } from "./seo.mjs";
-
+import { registerCentralAdmin } from "./admin.mjs";
 const app = express();
 app.use(express.static("public"));
 
@@ -114,7 +114,7 @@ app.get("/", (req, res) => {
     )
   );
 });
-
+registerCentralAdmin(app);
 app.get("/:location", (req, res) => {
   const slug = (req.params.location || "").toLowerCase();
   const isValid = seo.allNigeriaStates.includes(slug);
@@ -176,7 +176,12 @@ app.get("/:location", (req, res) => {
     )
   );
 });
-
+app.get("/:location", (req, res) => {
+  const slug = (req.params.location || "").toLowerCase();
+  const reserved = new Set(["admin", "api", "assets", "health", "sample"]);
+  if (reserved.has(slug)) {
+    return res.status(404).send(ojs.get("web/404.shtml"));
+  }
 app.get("/sample", (req, res) => {
   res.end("");
 });

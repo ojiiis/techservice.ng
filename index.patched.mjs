@@ -127,6 +127,11 @@ app.get("/", (req, res) => {
 
 app.get("/:location", (req, res) => {
   const slug = (req.params.location || "").toLowerCase();
+  // Never treat central admin (or other app routes) as a location page
+  const reserved = new Set(["admin", "api", "assets", "health", "sample"]);
+  if (reserved.has(slug)) {
+    return res.status(404).send(ojs.get("web/404.shtml"));
+  }
   const isValid = seo.allNigeriaStates.includes(slug);
   const locationSlug = isValid ? slug : "";
   const displayName = isValid
