@@ -411,7 +411,10 @@ export function registerCentralAdmin(app, opts = {}) {
       const username = String(req.body?.username || '').trim();
       const password = String(req.body?.password || '');
       if (!username || !password) {
-        return res.status(400).json({ success: false, message: 'Username and password required.' });
+        return res.status(400).json({
+          success: false,
+          message: 'Username and password required. If this persists, ensure express.json() is mounted in index.mjs before registerCentralAdmin(app).'
+        });
       }
       const [rows] = await pool.query(
         'SELECT id, username, password_hash, display_name, email, role, is_active FROM admins WHERE username = ? LIMIT 1',

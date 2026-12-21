@@ -2,7 +2,13 @@ import express from "express";
 import { ojs } from "ojs-loader";
 import { seo } from "./seo.mjs";
 import { registerCentralAdmin } from "./admin.mjs";
+
 const app = express();
+
+// Required for POST /admin/api/login and other admin APIs
+app.use(express.json({ limit: "32kb" }));
+app.use(express.urlencoded({ extended: false, limit: "32kb" }));
+
 app.use(express.static("public"));
 
 app.use((req, res, next) => {
@@ -11,6 +17,9 @@ app.use((req, res, next) => {
   res.set("Expires", "0");
   next();
 });
+
+// Central admin UI + API (/admin, /admin/api/*)
+registerCentralAdmin(app);
 
 /* ACME challenge */
 app.get(
@@ -114,7 +123,6 @@ app.get("/", (req, res) => {
     )
   );
 });
-registerCentralAdmin(app);
 app.get("/:location", (req, res) => {
   const slug = (req.params.location || "").toLowerCase();
   const reserved = new Set(["admin", "api", "assets", "health", "sample"]);
