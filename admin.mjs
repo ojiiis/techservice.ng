@@ -25,7 +25,7 @@ function createPoolFor(database) {
   return mysql.createPool({
     host: env('DB_HOST', 'localhost'),
     port: Number(env('DB_PORT', '3306')),
-    user: env('DB_USER', ''),
+    user: env('DB_USER', 'doksummz_school'),
     password: env('DB_PASSWORD', '@FultSWGTFd][x&?'),
     database,
     waitForConnections: true,
