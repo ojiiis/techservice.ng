@@ -491,15 +491,18 @@
           </div>
           <button type="button" class="btn btn-sm" id="biz-filter">Filter</button>
         </div>
+        <p class="muted" id="biz-count" style="margin-bottom:.75rem;font-size:.9rem"></p>
         <div class="panel" style="padding:0;overflow:auto">
           <table>
             <thead>
               <tr>
                 <th>Vendor</th>
+                <th>Phone</th>
                 <th>Store</th>
                 <th>Plan</th>
                 <th>Verified</th>
                 <th>Joined</th>
+                <th></th>
               </tr>
             </thead>
             <tbody id="biz-tbody"></tbody>
@@ -514,6 +517,7 @@
           <h2>Form users</h2>
           <a class="btn btn-ghost btn-sm" href="https://forms.techservice.ng" target="_blank" rel="noopener">Open forms</a>
         </div>
+        <p class="muted" id="frm-count" style="margin-bottom:.75rem;font-size:.9rem"></p>
         <div class="panel" style="padding:0;overflow:auto">
           <table>
             <thead>
@@ -522,6 +526,7 @@
                 <th>Email</th>
                 <th>Status</th>
                 <th>Joined</th>
+                <th></th>
               </tr>
             </thead>
             <tbody id="frm-tbody"></tbody>
@@ -782,8 +787,10 @@
         ].join('');
         if (links.schoolAdmin) $('#link-school-admin').href = links.schoolAdmin;
 
+        const tb = s.trafficBreakdown || {};
         $('#dash-stats').innerHTML = [
-          ['Traffic today', s.trafficToday],
+          ['Traffic today (all)', s.trafficToday],
+          ['Central site today', tb.central ?? '—'],
           ['Traffic (7 days)', s.trafficLast7Days],
           ['Follow-ups due', s.followupsDue],
           ['School enrollments', s.school?.enrollments ?? '—'],
@@ -799,22 +806,25 @@
         $('#dash-school').innerHTML = sch.error
           ? `<span style="color:var(--red)">DB: ${esc(sch.error)}</span>`
           : `Total <strong>${esc(sch.enrollments)}</strong> · New <strong>${esc(sch.new)}</strong> · Accepted <strong>${esc(sch.accepted)}</strong>
-             <div class="hint" style="margin-top:.4rem">Traffic today: ${esc(sch.trafficToday ?? '—')}</div>`;
+             <div class="hint" style="margin-top:.4rem">Traffic today: ${esc(sch.trafficToday ?? tb.school ?? '—')}</div>`;
 
         const biz = s.business || {};
         $('#dash-business').innerHTML = biz.error
           ? `<span style="color:var(--red)">DB: ${esc(biz.error)}</span>`
-          : `Vendors <strong>${esc(biz.vendors)}</strong> · Staff <strong>${esc(biz.staff)}</strong> · Outlets <strong>${esc(biz.outlets)}</strong>`;
+          : `Vendors <strong>${esc(biz.vendors)}</strong> · Staff <strong>${esc(biz.staff)}</strong> · Outlets <strong>${esc(biz.outlets)}</strong>
+             <div class="hint" style="margin-top:.4rem">Traffic today: ${esc(biz.trafficToday ?? tb.business ?? '—')}</div>`;
 
         const frm = s.form || {};
         $('#dash-form').innerHTML = frm.error
           ? `<span style="color:var(--red)">DB: ${esc(frm.error)}</span>`
-          : `Users <strong>${esc(frm.users)}</strong> · Forms <strong>${esc(frm.forms)}</strong> · Submissions <strong>${esc(frm.submissions)}</strong>`;
+          : `Users <strong>${esc(frm.users)}</strong> · Forms <strong>${esc(frm.forms)}</strong> · Submissions <strong>${esc(frm.submissions)}</strong>
+             <div class="hint" style="margin-top:.4rem">Traffic today: ${esc(frm.trafficToday ?? tb.form ?? '—')}</div>`;
 
         const blog = s.blog || {};
         $('#dash-blog').innerHTML = blog.error
           ? `<span style="color:var(--red)">DB: ${esc(blog.error)}</span>`
-          : `Posts <strong>${esc(blog.posts)}</strong>`;
+          : `Posts <strong>${esc(blog.posts)}</strong>
+             <div class="hint" style="margin-top:.4rem">Traffic today: ${esc(blog.trafficToday ?? tb.blog ?? '—')}</div>`;
       } catch (err) {
         toast(err.message, 'error');
       }
@@ -980,23 +990,48 @@
         if ($('#biz-q').value.trim()) params.set('q', $('#biz-q').value.trim());
         const data = await api('/admin/api/users/business?' + params);
         const rows = data.vendors || [];
+        const total = data.total != null ? data.total : rows.length;
+        $('#biz-count').textContent = total + ' vendor' + (total === 1 ? '' : 's');
         if (!rows.length) {
           $('#biz-tbody').innerHTML = '';
           $('#biz-empty').classList.remove('hidden');
           return;
         }
         $('#biz-empty').classList.add('hidden');
-        $('#biz-tbody').innerHTML = rows.map(r => `
+        const canDelete = currentAdmin?.role === 'super_admin';
+        $('#biz-tbody').innerHTML = rows.map(r => {
+          const name = r.fullname || r.store_name || r.email || r.uid || ('#' + r.id);
+          const phone = r.store_phone || r.phone || '—';
+          return `
           <tr>
             <td>
-              <strong>${esc(r.fullname)}</strong>
+              <strong>${esc(name)}</strong>
               <div class="muted" style="font-size:.78rem">${esc(r.email || '')}</div>
+              <div class="muted" style="font-size:.72rem">UID: ${esc(r.uid || '—')}</div>
             </td>
+            <td>${esc(phone)}</td>
             <td>${esc(r.store_name || '—')}</td>
             <td class="muted">${esc(r.plan || r.type || '—')}</td>
             <td>${r.email_verified === '1' || r.email_verified === 1 ? badge('active') : badge('new')}</td>
             <td class="muted">${esc(r.date || '—')}</td>
-          </tr>`).join('');
+            <td>${canDelete ? `<button type="button" class="btn btn-danger btn-sm" data-del-vendor="${r.id}" data-label="${esc(name)}">Delete</button>` : ''}</td>
+          </tr>`;
+        }).join('');
+        $$('[data-del-vendor]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.delVendor;
+            const label = btn.dataset.label || id;
+            if (!confirm('Delete vendor "' + label + '" and related POS data? This cannot be undone.')) return;
+            try {
+              await api('/admin/api/users/business/' + id, { method: 'DELETE', body: {} });
+              toast('Vendor deleted');
+              loadBusiness();
+              loadDashboard();
+            } catch (err) {
+              toast(err.message, 'error');
+            }
+          });
+        });
       } catch (err) {
         toast(err.message, 'error');
       }
@@ -1009,19 +1044,41 @@
       try {
         const data = await api('/admin/api/users/form');
         const rows = data.users || [];
+        const total = data.total != null ? data.total : rows.length;
+        $('#frm-count').textContent = total + ' user' + (total === 1 ? '' : 's');
         if (!rows.length) {
           $('#frm-tbody').innerHTML = '';
           $('#frm-empty').classList.remove('hidden');
           return;
         }
         $('#frm-empty').classList.add('hidden');
+        const canDelete = currentAdmin?.role === 'super_admin';
         $('#frm-tbody').innerHTML = rows.map(r => `
           <tr>
-            <td><strong>${esc(r.fullname)}</strong></td>
+            <td>
+              <strong>${esc(r.fullname || '—')}</strong>
+              <div class="muted" style="font-size:.72rem">UID: ${esc(r.uid || '')}</div>
+            </td>
             <td>${esc(r.email)}</td>
             <td>${badge(r.status)}</td>
             <td class="muted">${esc(r.date || '—')}</td>
+            <td>${canDelete ? `<button type="button" class="btn btn-danger btn-sm" data-del-form="${r.id}" data-label="${esc(r.email || r.fullname)}">Delete</button>` : ''}</td>
           </tr>`).join('');
+        $$('[data-del-form]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.delForm;
+            const label = btn.dataset.label || id;
+            if (!confirm('Delete form user "' + label + '" and their forms/submissions? This cannot be undone.')) return;
+            try {
+              await api('/admin/api/users/form/' + id, { method: 'DELETE', body: {} });
+              toast('Form user deleted');
+              loadFormUsers();
+              loadDashboard();
+            } catch (err) {
+              toast(err.message, 'error');
+            }
+          });
+        });
       } catch (err) {
         toast(err.message, 'error');
       }

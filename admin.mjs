@@ -342,6 +342,45 @@ export function registerCentralAdmin(app, opts = {}) {
 
   const requireSuperAdmin = requireRole('super_admin');
 
+
+  async function countTrafficToday(p) {
+    if (!p) return null;
+    try {
+      const [rows] = await p.query(
+        `SELECT COUNT(*) AS c FROM traffic WHERE date = CURDATE() AND ${FACEBOOK_IP_FILTER}`
+      );
+      return Number(rows?.[0]?.c) || 0;
+    } catch {
+      try {
+        const [rows] = await p.query(`SELECT COUNT(*) AS c FROM traffic WHERE date = CURDATE()`);
+        return Number(rows?.[0]?.c) || 0;
+      } catch {
+        return null;
+      }
+    }
+  }
+
+  async function countTrafficDays(p, days) {
+    if (!p) return null;
+    try {
+      const [rows] = await p.query(
+        `SELECT COUNT(*) AS c FROM traffic WHERE date >= DATE_SUB(CURDATE(), INTERVAL ? DAY) AND ${FACEBOOK_IP_FILTER}`,
+        [days]
+      );
+      return Number(rows?.[0]?.c) || 0;
+    } catch {
+      try {
+        const [rows] = await p.query(
+          `SELECT COUNT(*) AS c FROM traffic WHERE date >= DATE_SUB(CURDATE(), INTERVAL ? DAY)`,
+          [days]
+        );
+        return Number(rows?.[0]?.c) || 0;
+      } catch {
+        return null;
+      }
+    }
+  }
+
   async function safeQuery(p, sql, params = []) {
     if (!p) return [null, 'not_configured'];
     try {
@@ -504,19 +543,24 @@ export function registerCentralAdmin(app, opts = {}) {
     try {
       await ensureSchema();
 
-      // Central traffic
-      let trafficToday = 0;
-      let trafficLast7Days = 0;
-      try {
-        const [t1] = await pool.query(
-          `SELECT COUNT(*) AS c FROM traffic WHERE date = CURDATE() AND ${FACEBOOK_IP_FILTER}`
-        );
-        const [t7] = await pool.query(
-          `SELECT COUNT(*) AS c FROM traffic WHERE date >= DATE_SUB(CURDATE(), INTERVAL 7 DAY) AND ${FACEBOOK_IP_FILTER}`
-        );
-        trafficToday = t1[0]?.c || 0;
-        trafficLast7Days = t7[0]?.c || 0;
-      } catch { /* */ }
+      // Traffic per product + totals
+      const centralToday = await countTrafficToday(pool) ?? 0;
+      const central7 = await countTrafficDays(pool, 7) ?? 0;
+      const schoolToday = await countTrafficToday(schoolPool);
+      const formToday = await countTrafficToday(formPool);
+      const businessToday = await countTrafficToday(posPool);
+      const blogToday = await countTrafficToday(blogPool);
+
+      const sumKnown = (...vals) =>
+        vals.reduce((acc, v) => acc + (typeof v === 'number' ? v : 0), 0);
+
+      let trafficToday = sumKnown(centralToday, schoolToday, formToday, businessToday, blogToday);
+      let trafficLast7Days = central7; // 7-day still primarily central; extend if needed
+      // Prefer school 7d if central empty
+      if (!trafficLast7Days && schoolPool) {
+        const s7 = await countTrafficDays(schoolPool, 7);
+        if (typeof s7 === 'number') trafficLast7Days = s7;
+      }
 
       // School
       let school = {
@@ -541,11 +585,7 @@ export function registerCentralAdmin(app, opts = {}) {
           school.new = Number(rows[0].new_count) || 0;
           school.accepted = Number(rows[0].accepted_count) || 0;
         }
-        const [tRows] = await safeQuery(
-          schoolPool,
-          `SELECT COUNT(*) AS c FROM traffic WHERE date = CURDATE() AND ${FACEBOOK_IP_FILTER}`
-        );
-        if (tRows?.[0]) school.trafficToday = Number(tRows[0].c) || 0;
+        school.trafficToday = schoolToday;
       }
 
       // Form
@@ -578,26 +618,11 @@ export function registerCentralAdmin(app, opts = {}) {
         const [p, pe] = await safeQuery(blogPool, 'SELECT COUNT(*) AS c FROM posts');
         if (pe) blog.error = pe;
         blog.posts = p?.[0] ? Number(p[0].c) : null;
-        const [bt] = await safeQuery(
-          blogPool,
-          `SELECT COUNT(*) AS c FROM traffic WHERE date = CURDATE() AND ${FACEBOOK_IP_FILTER}`
-        );
-        if (bt?.[0]) blog.trafficToday = Number(bt[0].c) || 0;
+        blog.trafficToday = blogToday;
       }
+      form.trafficToday = formToday;
+      business.trafficToday = businessToday;
 
-      // Form + business traffic (tables created when those products enable the logger)
-      {
-        const [ft] = await safeQuery(
-          formPool,
-          `SELECT COUNT(*) AS c FROM traffic WHERE date = CURDATE() AND ${FACEBOOK_IP_FILTER}`
-        );
-        if (ft?.[0]) form.trafficToday = Number(ft[0].c) || 0;
-        const [pt] = await safeQuery(
-          posPool,
-          `SELECT COUNT(*) AS c FROM traffic WHERE date = CURDATE() AND ${FACEBOOK_IP_FILTER}`
-        );
-        if (pt?.[0]) business.trafficToday = Number(pt[0].c) || 0;
-      }
 
       // Vendor follow-ups due
       let followupsDue = 0;
@@ -614,6 +639,13 @@ export function registerCentralAdmin(app, opts = {}) {
         stats: {
           trafficToday,
           trafficLast7Days,
+          trafficBreakdown: {
+            central: centralToday,
+            school: schoolToday,
+            form: formToday,
+            business: businessToday,
+            blog: blogToday
+          },
           followupsDue,
           school,
           form,
@@ -949,6 +981,79 @@ export function registerCentralAdmin(app, opts = {}) {
       return res.json({ success: true });
     } catch (err) {
       return res.status(500).json({ success: false, message: 'Update failed.' });
+    }
+  });
+
+
+  // -------- Super admin: delete form user / business vendor --------
+  app.delete('/admin/api/users/form/:id', requireAdmin, requireSuperAdmin, async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      if (!id) return res.status(400).json({ success: false, message: 'Invalid id.' });
+      if (!formPool) return res.status(502).json({ success: false, message: 'Form DB not configured.' });
+      const [rows] = await formPool.query('SELECT id, email, uid, fullname FROM users WHERE id = ? LIMIT 1', [id]);
+      if (!rows.length) return res.status(404).json({ success: false, message: 'User not found.' });
+      const user = rows[0];
+      // Clean related data best-effort
+      try {
+        if (user.uid) {
+          await formPool.execute('DELETE FROM forms WHERE owner_id = ?', [user.uid]);
+          await formPool.execute('DELETE FROM form_submission WHERE owner_id = ?', [user.uid]);
+          await formPool.execute('DELETE FROM sessions WHERE uid = ?', [user.uid]);
+          await formPool.execute('DELETE FROM webhooks WHERE owner_id = ?', [user.uid]);
+        }
+      } catch (e) {
+        console.warn('[central-admin] form cascade:', e.message);
+      }
+      await formPool.execute('DELETE FROM users WHERE id = ?', [id]);
+      await logActivity(req.admin, 'delete_form_user', 'form_user', id, { email: user.email, fullname: user.fullname }, clientIp(req));
+      return res.json({ success: true });
+    } catch (err) {
+      console.error('[central-admin] delete form user:', err.message);
+      return res.status(500).json({ success: false, message: 'Could not delete form user.' });
+    }
+  });
+
+  app.delete('/admin/api/users/business/:id', requireAdmin, requireSuperAdmin, async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      if (!id) return res.status(400).json({ success: false, message: 'Invalid id.' });
+      if (!posPool) return res.status(502).json({ success: false, message: 'POS DB not configured.' });
+      const [rows] = await posPool.query(
+        'SELECT id, uid, fullname, email, store_name FROM vendors WHERE id = ? LIMIT 1',
+        [id]
+      );
+      if (!rows.length) return res.status(404).json({ success: false, message: 'Vendor not found.' });
+      const vendor = rows[0];
+      const uid = vendor.uid;
+      // Best-effort cascade for common POS tables keyed by vendor uid
+      const tables = [
+        'staffs', 'outlets', 'products', 'orders', 'sales', 'clients', 'bookings',
+        'lodging', 'services', 'spaces', 'logs', 'sync', 'updates', 'delete'
+      ];
+      for (const t of tables) {
+        try {
+          await posPool.execute(`DELETE FROM \`${t}\` WHERE vendor = ?`, [uid]);
+        } catch (e) {
+          /* table may not exist or different schema */
+        }
+      }
+      await posPool.execute('DELETE FROM vendors WHERE id = ?', [id]);
+      try {
+        await pool.execute('DELETE FROM vendor_followups WHERE vendor_uid = ?', [uid]);
+      } catch { /* */ }
+      await logActivity(
+        req.admin,
+        'delete_vendor',
+        'vendor',
+        id,
+        { uid, email: vendor.email, fullname: vendor.fullname, store_name: vendor.store_name },
+        clientIp(req)
+      );
+      return res.json({ success: true });
+    } catch (err) {
+      console.error('[central-admin] delete vendor:', err.message);
+      return res.status(500).json({ success: false, message: 'Could not delete vendor.' });
     }
   });
 
