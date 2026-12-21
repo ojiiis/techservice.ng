@@ -1,0 +1,6 @@
+{
+  "note": "Merge these into techservice.ng package.json dependencies",
+  "dependencies": {
+    "mysql2": "^3.11.0"
+  }
+}
