@@ -3,8 +3,8 @@
  * Cross-product overview: traffic, registered users (school / form / business),
  * activity log, admin accounts, and vendor follow-up CRM.
  *
- * Mount with: registerCentralAdmin(app, { /* optional overrides */ });
- */
+ * Mount with: registerCentralAdmin(app, { / optional overrides / });
+*/
 import mysql from 'mysql2/promise';
 import crypto from 'node:crypto';
 import path from 'node:path';
