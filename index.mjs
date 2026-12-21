@@ -116,7 +116,6 @@ app.get("/", (req, res) => {
 });
 registerCentralAdmin(app);
 app.get("/:location", (req, res) => {
-  
   const slug = (req.params.location || "").toLowerCase();
   const reserved = new Set(["admin", "api", "assets", "health", "sample"]);
   if (reserved.has(slug)) {
