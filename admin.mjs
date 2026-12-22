@@ -653,8 +653,11 @@ export function registerCentralAdmin(app, opts = {}) {
           blog,
           links: {
             schoolAdmin: env('SCHOOL_ADMIN_URL', 'https://school.techservice.ng/admin'),
+            businessAdmin: env('BUSINESS_ADMIN_URL', 'https://business.techservice.ng/admin'),
+            blogAdmin: env('BLOG_ADMIN_URL', 'https://blog.techservice.ng/admin'),
             formDashboard: env('FORM_URL', 'https://forms.techservice.ng'),
-            businessUrl: env('BUSINESS_URL', 'https://business.techservice.ng')
+            businessUrl: env('BUSINESS_URL', 'https://business.techservice.ng'),
+            blogUrl: env('BLOG_URL', 'https://blog.techservice.ng')
           }
         }
       });

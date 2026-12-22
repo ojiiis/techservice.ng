@@ -303,6 +303,47 @@
       font-size: .85rem;
       font-weight: 500;
     }
+    .product-links button.link-chip, .product-links a.link-chip {
+      text-decoration: none;
+      padding: .45rem .8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: .85rem;
+      font-weight: 500;
+      background: transparent;
+      cursor: pointer;
+    }
+    .product-links button.link-chip:hover, .product-links a.link-chip:hover,
+    .product-links button.link-chip.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .embed-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      align-items: center;
+      margin-bottom: .85rem;
+    }
+    .embed-toolbar .title {
+      font-weight: 600;
+      margin-right: auto;
+    }
+    .embed-frame-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0b1220;
+      min-height: 70vh;
+    }
+    .embed-frame {
+      width: 100%;
+      height: calc(100vh - 140px);
+      min-height: 70vh;
+      border: 0;
+      background: #fff;
+    }
     .product-links a:hover {
       border-color: var(--cyan);
       color: var(--cyan);
@@ -345,6 +386,7 @@
     <aside class="sidebar">
       <div class="brand">Tech<span>Service</span> Central</div>
       <button type="button" class="nav-btn active" data-page="dashboard">Dashboard</button>
+      <button type="button" class="nav-btn" data-page="apps">Product admins</button>
       <button type="button" class="nav-btn" data-page="followups">Business follow-ups</button>
       <button type="button" class="nav-btn" data-page="users-school">School enrollments</button>
       <button type="button" class="nav-btn" data-page="users-business">Business vendors</button>
@@ -387,6 +429,26 @@
             <div id="dash-blog" class="muted">Loading…</div>
           </div>
         </div>
+      </section>
+
+
+      <!-- Product admins (iframe) -->
+      <section id="page-apps" class="page hidden">
+        <div class="page-header">
+          <h2>Product admins</h2>
+        </div>
+        <div class="product-links" id="apps-chips" style="margin-bottom:1rem"></div>
+        <div class="embed-toolbar">
+          <span class="title" id="embed-title">Select a product admin</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="embed-reload" disabled>Reload</button>
+          <a class="btn btn-ghost btn-sm" id="embed-newtab" href="#" target="_blank" rel="noopener" style="pointer-events:none;opacity:.5">Open in new tab</a>
+        </div>
+        <div class="embed-frame-wrap">
+          <iframe class="embed-frame" id="embed-frame" title="Product admin" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+        </div>
+        <p class="muted" style="margin-top:.75rem;font-size:.8rem">
+          Opens inside Central Admin. If a product blocks embedding (X-Frame-Options / CSP), use <strong>Open in new tab</strong>.
+        </p>
       </section>
 
       <!-- Follow-ups -->
@@ -758,6 +820,7 @@
       if (el) el.classList.remove('hidden');
       $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
       if (page === 'dashboard') loadDashboard();
+      if (page === 'apps') ensureAppsChips();
       if (page === 'followups') loadFollowups();
       if (page === 'users-school') loadSchool();
       if (page === 'users-business') loadBusiness();
@@ -780,12 +843,29 @@
         const data = await api('/admin/api/stats');
         const s = data.stats;
         const links = s.links || {};
-        $('#product-links').innerHTML = [
-          links.schoolAdmin ? `<a href="${esc(links.schoolAdmin)}" target="_blank" rel="noopener">School admin →</a>` : '',
-          links.formDashboard ? `<a href="${esc(links.formDashboard)}" target="_blank" rel="noopener">Forms →</a>` : '',
-          links.businessUrl ? `<a href="${esc(links.businessUrl)}" target="_blank" rel="noopener">Business →</a>` : ''
-        ].join('');
-        if (links.schoolAdmin) $('#link-school-admin').href = links.schoolAdmin;
+        window.__productLinks = links;
+        const appList = [
+          { key: 'schoolAdmin', label: 'School admin', url: links.schoolAdmin },
+          { key: 'businessAdmin', label: 'Business admin', url: links.businessAdmin },
+          { key: 'blogAdmin', label: 'Blog admin', url: links.blogAdmin },
+          { key: 'formDashboard', label: 'Forms dashboard', url: links.formDashboard }
+        ].filter(a => a.url);
+        $('#product-links').innerHTML = appList.map(a =>
+          `<button type="button" class="link-chip" data-embed="${esc(a.url)}" data-label="${esc(a.label)}">${esc(a.label)}</button>`
+        ).join('') + appList.map(a =>
+          `<a class="link-chip" href="${esc(a.url)}" target="_blank" rel="noopener" title="Open in new tab">${esc(a.label)} ↗</a>`
+        ).join('');
+        $$('#product-links [data-embed]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openEmbed(btn.dataset.embed, btn.dataset.label);
+            go('apps');
+          });
+        });
+        if (links.schoolAdmin) {
+          const sch = $('#link-school-admin');
+          if (sch) sch.href = links.schoolAdmin;
+        }
+        ensureAppsChips();
 
         const tb = s.trafficBreakdown || {};
         $('#dash-stats').innerHTML = [
@@ -829,6 +909,58 @@
         toast(err.message, 'error');
       }
     }
+    
+    function openEmbed(url, label) {
+      if (!url) return;
+      const frame = $('#embed-frame');
+      const title = $('#embed-title');
+      const neo = $('#embed-newtab');
+      const reload = $('#embed-reload');
+      if (title) title.textContent = label || url;
+      if (frame) frame.src = url;
+      if (neo) {
+        neo.href = url;
+        neo.style.pointerEvents = '';
+        neo.style.opacity = '1';
+      }
+      if (reload) reload.disabled = false;
+      $$('#apps-chips .link-chip[data-embed]').forEach(b => {
+        b.classList.toggle('active', b.dataset.embed === url);
+      });
+      $$('#product-links .link-chip[data-embed]').forEach(b => {
+        b.classList.toggle('active', b.dataset.embed === url);
+      });
+    }
+
+    function ensureAppsChips() {
+      const links = window.__productLinks || {};
+      const appList = [
+        { label: 'School admin', url: links.schoolAdmin },
+        { label: 'Business admin', url: links.businessAdmin },
+        { label: 'Blog admin', url: links.blogAdmin },
+        { label: 'Forms dashboard', url: links.formDashboard }
+      ].filter(a => a.url);
+      const host = $('#apps-chips');
+      if (!host) return;
+      if (!host.dataset.ready) {
+        host.innerHTML = appList.map(a =>
+          `<button type="button" class="link-chip" data-embed="${esc(a.url)}" data-label="${esc(a.label)}">${esc(a.label)}</button>`
+        ).join('');
+        host.querySelectorAll('[data-embed]').forEach(btn => {
+          btn.addEventListener('click', () => openEmbed(btn.dataset.embed, btn.dataset.label));
+        });
+        host.dataset.ready = '1';
+      }
+    }
+    $('#embed-reload')?.addEventListener('click', () => {
+      const frame = $('#embed-frame');
+      if (frame?.src) {
+        try { frame.contentWindow.location.reload(); }
+        catch { frame.src = frame.src; }
+      }
+    });
+
+
     $('#refresh-dashboard').addEventListener('click', loadDashboard);
 
     // ----- Follow-ups -----
