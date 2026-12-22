@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { sendAdminActivityNotice, sendAdminOtp, mailConfigured } from './mail.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SESSION_DAYS = 7;
@@ -237,6 +238,7 @@ export function registerCentralAdmin(app, opts = {}) {
     schemaReady = true;
   }
 
+  const IMPORTANT_ACTIONS = new Set(['delete_vendor','delete_form_user','delete_user','create_admin','update_admin','login']);
   async function logActivity(admin, action, entityType, entityId, details, ip) {
     try {
       await pool.execute(
@@ -252,10 +254,42 @@ export function registerCentralAdmin(app, opts = {}) {
           ip || null
         ]
       );
+      const important = new Set([
+        'delete_vendor', 'delete_form_user', 'delete_user', 'delete_enrollment',
+        'create_admin', 'update_admin', 'login'
+      ]);
+      if (important.has(String(action))) {
+        notifyAdminsOfActivity(pool, admin, action, entityType, entityId, details, ip).catch(() => {});
+      }
     } catch (err) {
       console.error('[central-admin] activity log failed:', err.message);
     }
   }
+
+  async function notifyAdminsOfActivity(pool, actor, action, entityType, entityId, details, ip) {
+    try {
+      if (!mailConfigured()) return;
+      const [rows] = await pool.query(
+        `SELECT id, username, display_name, email, notify_email FROM admins
+         WHERE is_active = 1 AND notify_email = 1 AND email IS NOT NULL AND email != ''`
+      );
+      const summary = [
+        `Action: ${action}`,
+        `By: ${actor?.username || 'unknown'} (${actor?.role || ''})`,
+        entityType ? `Entity: ${entityType} ${entityId ?? ''}`.trim() : '',
+        details ? `Details: ${typeof details === 'string' ? details : JSON.stringify(details)}` : '',
+        ip ? `IP: ${ip}` : ''
+      ].filter(Boolean).join('\n');
+      await Promise.allSettled(
+        (rows || [])
+          .filter(r => r.email && r.username !== actor?.username)
+          .map(r => sendAdminActivityNotice(r, summary))
+      );
+    } catch (e) {
+      console.error('[central-admin] notifyAdminsOfActivity', e.message);
+    }
+  }
+
 
   async function issueSession(admin, req, res) {
     const token = crypto.randomBytes(32).toString('hex');
@@ -1155,6 +1189,10 @@ export function registerCentralAdmin(app, opts = {}) {
     } catch (err) {
       return res.status(500).json({ success: false, message: 'Update failed.' });
     }
+  });
+
+  app.get('/admin/api/mail-status', requireAdmin, (req, res) => {
+    res.json({ success: true, configured: mailConfigured() });
   });
 
   console.log('[central-admin] Registered at /admin (DB:', centralDb, ')');
