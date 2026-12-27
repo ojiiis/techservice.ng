@@ -5,16 +5,52 @@ import { registerCentralAdmin } from "./admin.mjs";
 
 const app = express();
 
+// Hide Express fingerprint (SEO: avoid X-Powered-By header)
+app.disable("x-powered-by");
+
 // Required for POST /admin/api/login and other admin APIs
 app.use(express.json({ limit: "32kb" }));
 app.use(express.urlencoded({ extended: false, limit: "32kb" }));
 
-app.use(express.static("public"));
+// Static assets with long cache (improves response time / TTFB for repeat visits)
+app.use(
+  express.static("public", {
+    maxAge: "7d",
+    etag: true,
+    lastModified: true,
+    setHeaders(res, path) {
+      if (path.endsWith(".html")) {
+        res.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      }
+      // Ensure charset for text responses served statically
+      if (path.endsWith(".html") || path.endsWith(".css") || path.endsWith(".js") || path.endsWith(".xml") || path.endsWith(".txt")) {
+        const ct = res.get("Content-Type") || "";
+        if (ct && !/charset=/i.test(ct)) {
+          res.set("Content-Type", ct + "; charset=utf-8");
+        }
+      }
+    }
+  })
+);
 
+// HTML / dynamic routes: no-store + proper Content-Type charset
 app.use((req, res, next) => {
   res.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
   res.set("Pragma", "no-cache");
   res.set("Expires", "0");
+  // Ensure Content-Type includes charset when we send HTML later
+  const origEnd = res.end.bind(res);
+  res.end = function (chunk, encoding, cb) {
+    if (!res.get("Content-Type")) {
+      res.set("Content-Type", "text/html; charset=utf-8");
+    } else if (
+      res.get("Content-Type") === "text/html" ||
+      res.get("Content-Type").startsWith("text/html;")
+    ) {
+      res.set("Content-Type", "text/html; charset=utf-8");
+    }
+    return origEnd(chunk, encoding, cb);
+  };
   next();
 });
 
@@ -115,9 +151,11 @@ app.get("/", (req, res) => {
         hero: "",
         localContent: "",
         metaFocus: "software development, web design, mobile apps & IT solutions nationwide",
-        pageTitle: "Expert Software Development & IT Solutions in Nigeria | TechService.ng",
+        // Title kept under ~580px (~55–60 chars) for SERP display
+        pageTitle: "Software Development & IT Solutions Nigeria | TechService.ng",
+        // Meta description kept under ~1000px / ~155–160 chars
         metaDescription:
-          "TechService.ng delivers custom software development, web design, mobile apps, cloud & DevOps, and IT strategy across all 36 states and the FCT. Powering Nigerian businesses digitally."
+          "Custom software, web design, mobile apps, cloud & DevOps, and IT strategy for businesses across all 36 Nigerian states and the FCT."
       },
       false
     )
@@ -160,13 +198,15 @@ app.get("/:location", (req, res) => {
     isHome: !isValid
   });
 
+  // Keep titles under ~580px (~55–60 chars) so they display fully in SERPs
   const pageTitle = isValid
-    ? `Software Development & IT Solutions in ${displayName} | TechService.ng`
-    : "Expert Software Development & IT Solutions in Nigeria | TechService.ng";
+    ? `Software & IT Solutions in ${displayName} | TechService.ng`
+    : "Software Development & IT Solutions Nigeria | TechService.ng";
 
+  // Keep meta descriptions under ~1000px / ~155–160 characters
   const metaDescription = isValid
-    ? `TechService.ng offers ${metaFocus} in ${displayName}. Serving ${citiesFormatted}. Custom software, web & mobile apps, cloud and IT strategy for local businesses.`
-    : "TechService.ng delivers custom software development, web design, mobile apps, cloud & DevOps, and IT strategy across all 36 states and the FCT. Powering Nigerian businesses digitally.";
+    ? `TechService.ng: ${metaFocus} in ${displayName}. Custom software, web & mobile apps, cloud and IT strategy for local businesses.`
+    : "Custom software, web design, mobile apps, cloud & DevOps, and IT strategy for businesses across all 36 Nigerian states and the FCT.";
 
   res.end(
     ojs.get(

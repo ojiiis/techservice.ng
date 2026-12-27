@@ -5,6 +5,9 @@ import { registerCentralAdmin } from "./admin.mjs";
 
 const app = express();
 
+// Hide Express fingerprint (SEO: avoid X-Powered-By header)
+app.disable("x-powered-by");
+
 // JSON body for /admin/api/*
 app.use(express.json({ limit: "32kb" }));
 app.use(express.urlencoded({ extended: false, limit: "32kb" }));
@@ -116,9 +119,9 @@ app.get("/", (req, res) => {
         hero: "",
         localContent: "",
         metaFocus: "software development, web design, mobile apps & IT solutions nationwide",
-        pageTitle: "Expert Software Development & IT Solutions in Nigeria | TechService.ng",
+        pageTitle: "Software Development & IT Solutions Nigeria | TechService.ng",
         metaDescription:
-          "TechService.ng delivers custom software development, web design, mobile apps, cloud & DevOps, and IT strategy across all 36 states and the FCT. Powering Nigerian businesses digitally."
+          "Custom software, web design, mobile apps, cloud & DevOps, and IT strategy for businesses across all 36 Nigerian states and the FCT."
       },
       false
     )
@@ -164,12 +167,12 @@ app.get("/:location", (req, res) => {
   });
 
   const pageTitle = isValid
-    ? `Software Development & IT Solutions in ${displayName} | TechService.ng`
-    : "Expert Software Development & IT Solutions in Nigeria | TechService.ng";
+    ? `Software & IT Solutions in ${displayName} | TechService.ng`
+    : "Software Development & IT Solutions Nigeria | TechService.ng";
 
   const metaDescription = isValid
-    ? `TechService.ng offers ${metaFocus} in ${displayName}. Serving ${citiesFormatted}. Custom software, web & mobile apps, cloud and IT strategy for local businesses.`
-    : "TechService.ng delivers custom software development, web design, mobile apps, cloud & DevOps, and IT strategy across all 36 states and the FCT. Powering Nigerian businesses digitally.";
+    ? `TechService.ng: ${metaFocus} in ${displayName}. Custom software, web & mobile apps, cloud and IT strategy for local businesses.`
+    : "Custom software, web design, mobile apps, cloud & DevOps, and IT strategy for businesses across all 36 Nigerian states and the FCT.";
 
   res.end(
     ojs.get(
